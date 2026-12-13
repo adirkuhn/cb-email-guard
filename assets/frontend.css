@@ -1,0 +1,7 @@
+/* CB Email Guard: hint under email fields */
+.cbeg-hint:empty { display: none; }
+.cbeg-hint { margin-top: 6px; padding: 8px 12px; border-radius: 8px; font-size: 14px; line-height: 1.45; }
+.cbeg-hint.is-typo { background: #fff8e5; border: 1px solid #f0c33c; color: #4d3800; }
+.cbeg-hint.is-blocked { background: #fcf0f1; border: 1px solid #e65054; color: #8a2424; }
+.cbeg-use { margin: 4px 0 0; padding: 4px 12px; border: 0; border-radius: 999px; background: #1d2327; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+.cbeg-use:hover, .cbeg-use:focus-visible { background: #2271b1; outline: none; }
