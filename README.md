@@ -8,6 +8,7 @@ change it in My account.
   is accepted on the next submit), or require the fix. Extra domains can be added.
 - **Disposable addresses:** blocked with the bundled
   [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains) list (CC0).
+  Listed domains that are a typo of a known provider (`hotmai.com`) are treated as typos, not blocked.
 - **Relay services** (duck.com, Firefox Relay, SimpleLogin, addy.io, Proton Pass…): optional block.
 - **`+tag` addresses:** allow all, block suspicious tags (only digits, or a dot: typical of spam sign-ups such
   as `john+12345@example.com`) or block all.

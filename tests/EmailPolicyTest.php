@@ -39,9 +39,21 @@ final class EmailPolicyTest extends TestCase
         $this->assertSame(Verdict::OK, self::policy(['block_disposable' => false])->check('x@mailinator.com')->status);
     }
 
-    public function test_a_blocked_domain_that_is_a_typo_still_offers_the_fix(): void
+    public function test_a_listed_disposable_domain_that_is_a_typo_is_treated_as_a_typo(): void
     {
+        // Disposable lists include typo domains like hotmai.com; real customers land there by mistake.
         $verdict = self::policy()->check('ana@hotmai.com');
+        $this->assertSame(Verdict::TYPO, $verdict->status);
+        $this->assertSame('ana@hotmail.com', $verdict->suggestion);
+
+        $this->assertSame(Verdict::TYPO, self::policy(['typo_mode' => 'block'])->check('ana@hotmai.com')->status);
+        $this->assertSame(Verdict::DISPOSABLE, self::policy(['typo_mode' => 'off'])->check('ana@hotmai.com')->reason);
+        $this->assertSame(Verdict::DISPOSABLE, self::policy()->check('ana@mailinator.com')->reason);
+    }
+
+    public function test_a_blocked_rule_that_is_a_typo_still_offers_the_fix(): void
+    {
+        $verdict = self::policy(['block_rules' => "hotmai.com"])->check('ana@hotmai.com');
         $this->assertSame(Verdict::BLOCKED, $verdict->status);
         $this->assertSame('ana@hotmail.com', $verdict->suggestion);
     }

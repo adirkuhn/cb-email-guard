@@ -6,7 +6,8 @@ namespace CbEmailGuard\Domain;
  * Decides whether an address is accepted. Order: allow rules, then block
  * rules, suspicious "+tags", relay services, disposable domains, and finally
  * a typo suggestion. A blocked address still carries a typo suggestion when
- * there is one, so the customer can fix it.
+ * there is one, so the customer can fix it. A disposable-listed domain that is
+ * a typo of a known provider is treated as a typo, not as disposable.
  */
 final class EmailPolicy
 {
@@ -63,8 +64,9 @@ final class EmailPolicy
         if ($this->relay?->contains($email->domain)) {
             return new Verdict(Verdict::BLOCKED, Verdict::RELAY);
         }
-        if ($this->disposable?->contains($email->domain)) {
-            return new Verdict(Verdict::BLOCKED, Verdict::DISPOSABLE, null, $suggestion);
+        // Disposable lists include misspelt providers (hotmai.com): a real customer's typo, so suggest the fix.
+        if ($suggestion === null && $this->disposable?->contains($email->domain)) {
+            return new Verdict(Verdict::BLOCKED, Verdict::DISPOSABLE);
         }
 
         return $suggestion !== null ? new Verdict(Verdict::TYPO, Verdict::TYPO, null, $suggestion) : new Verdict(Verdict::OK);
