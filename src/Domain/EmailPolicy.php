@@ -3,14 +3,18 @@
 namespace CbEmailGuard\Domain;
 
 /**
- * Decides whether an address is accepted. Order: allow rules, then block
- * rules, suspicious "+tags", relay services, disposable domains, and finally
- * a typo suggestion. A blocked address still carries a typo suggestion when
- * there is one, so the customer can fix it. A disposable-listed domain that is
+ * Decides whether an address is accepted. Order: allow rules, reserved
+ * domains that can never receive mail, block rules, suspicious "+tags",
+ * relay services, disposable domains, and finally a typo suggestion. A
+ * blocked address still carries a typo suggestion when there is one, so the
+ * customer can fix it. A disposable-listed domain that is
  * a typo of a known provider is treated as a typo, not as disposable.
  */
 final class EmailPolicy
 {
+    /** RFC 2606 / RFC 6761: never delivered, so only test bots and placeholders use them. */
+    private const RESERVED = ['example.com', 'example.net', 'example.org', 'test', 'example', 'invalid', 'localhost'];
+
     /**
      * @param WildcardRule[] $allow
      * @param WildcardRule[] $block
@@ -48,6 +52,10 @@ final class EmailPolicy
             if ($rule->matches($normalized)) {
                 return new Verdict(Verdict::OK, Verdict::ALLOWED, $rule->text);
             }
+        }
+
+        if ((new DomainList(self::RESERVED))->contains($email->domain)) {
+            return new Verdict(Verdict::BLOCKED, Verdict::RESERVED);
         }
 
         $domain = $this->typos?->suggest($email->domain);

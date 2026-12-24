@@ -2,7 +2,7 @@
 /**
  * Plugin Name: CB Email Guard
  * Description: Catches mistyped email addresses ("Did you mean …@gmail.com?") and blocks disposable, anonymous-relay and spam sign-up addresses at checkout, registration and account changes. Settings: WooCommerce → Proteção de e-mail.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Requires PHP: 8.1
  * WC requires at least: 8.0
  * Text Domain: cb-email-guard

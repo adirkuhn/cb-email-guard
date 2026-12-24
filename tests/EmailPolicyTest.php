@@ -31,6 +31,27 @@ final class EmailPolicyTest extends TestCase
         $this->assertSame(Verdict::INVALID, self::policy()->check('a@b@c.com')->status);
     }
 
+    public function test_reserved_domains_that_can_never_receive_mail_are_blocked(): void
+    {
+        // RFC 2606 / RFC 6761: test bots fill checkouts with checkout.test@example.com.
+        foreach (['checkout.test@example.com', 'a@EXAMPLE.org', 'a@shop.example.net', 'a@shop.test', 'a@x.example', 'a@x.invalid', 'a@localhost'] as $address) {
+            $verdict = self::policy(['block_disposable' => false, 'block_relay' => false, 'plus_tags' => 'allow'])->check($address);
+            $this->assertSame([Verdict::BLOCKED, Verdict::RESERVED], [$verdict->status, $verdict->reason], $address);
+        }
+    }
+
+    public function test_real_domains_that_look_like_reserved_ones_are_accepted(): void
+    {
+        foreach (['ana@example-shop.com', 'ana@test.com', 'ana@mytest.nl', 'ana@examples.com'] as $address) {
+            $this->assertSame(Verdict::OK, self::policy()->check($address)->status, $address);
+        }
+    }
+
+    public function test_an_allow_rule_still_admits_a_reserved_domain(): void
+    {
+        $this->assertSame(Verdict::OK, self::policy(['allow_rules' => 'example.com'])->check('qa@example.com')->status);
+    }
+
     public function test_disposable_domains_and_their_subdomains_are_blocked(): void
     {
         $verdict = self::policy()->check('x@mailinator.com');
@@ -67,7 +88,7 @@ final class EmailPolicyTest extends TestCase
 
     public function test_suspicious_plus_tags_are_blocked_by_default(): void
     {
-        foreach (['john+12345@example.com', 'p123456+654321@mail.example.org', 'jan+.spam.example@example.cz', 'ana+@gmail.com'] as $email) {
+        foreach (['john+12345@zebramail.nl', 'p123456+654321@mail.zebramail.org', 'jan+.spam.example@zebramail.cz', 'ana+@gmail.com'] as $email) {
             $verdict = self::policy()->check($email);
             $this->assertSame([Verdict::BLOCKED, Verdict::PLUS], [$verdict->status, $verdict->reason], $email);
         }
@@ -76,28 +97,28 @@ final class EmailPolicyTest extends TestCase
 
     public function test_plus_tags_can_be_allowed_or_all_blocked(): void
     {
-        $this->assertSame(Verdict::OK, self::policy(['plus_tags' => 'allow'])->check('john+12345@example.com')->status);
+        $this->assertSame(Verdict::OK, self::policy(['plus_tags' => 'allow'])->check('john+12345@zebramail.nl')->status);
         $this->assertSame(Verdict::BLOCKED, self::policy(['plus_tags' => 'block'])->check('ana+cantinho@gmail.com')->status);
     }
 
     public function test_block_rules_take_domains_and_wildcard_patterns(): void
     {
-        $policy = self::policy(['plus_tags' => 'allow', 'block_rules' => "example.com\n*+#@mail.example.org\nspam?@example.org"]);
+        $policy = self::policy(['plus_tags' => 'allow', 'block_rules' => "zebramail.nl\n*+#@mail.zebramail.org\nspam?@zebramail.org"]);
 
-        $verdict = $policy->check('john@mail.example.com');
-        $this->assertSame([Verdict::BLOCKED, Verdict::RULE, 'example.com'], [$verdict->status, $verdict->reason, $verdict->rule]);
-        $this->assertSame('*+#@mail.example.org', $policy->check('p123456+654321@mail.example.org')->rule);
-        $this->assertSame(Verdict::OK, $policy->check('p123456+abc@mail.example.org')->status);
-        $this->assertSame(Verdict::BLOCKED, $policy->check('SPAM1@example.org')->status);
-        $this->assertSame(Verdict::OK, $policy->check('spam12@example.org')->status);
+        $verdict = $policy->check('john@mail.zebramail.nl');
+        $this->assertSame([Verdict::BLOCKED, Verdict::RULE, 'zebramail.nl'], [$verdict->status, $verdict->reason, $verdict->rule]);
+        $this->assertSame('*+#@mail.zebramail.org', $policy->check('p123456+654321@mail.zebramail.org')->rule);
+        $this->assertSame(Verdict::OK, $policy->check('p123456+abc@mail.zebramail.org')->status);
+        $this->assertSame(Verdict::BLOCKED, $policy->check('SPAM1@zebramail.org')->status);
+        $this->assertSame(Verdict::OK, $policy->check('spam12@zebramail.org')->status);
     }
 
     public function test_allow_rules_win_over_every_block(): void
     {
-        $policy = self::policy(['allow_rules' => "x@mailinator.com\nexample.com", 'block_rules' => 'example.com']);
+        $policy = self::policy(['allow_rules' => "x@mailinator.com\nzebramail.nl", 'block_rules' => 'zebramail.nl']);
 
         $this->assertSame([Verdict::OK, Verdict::ALLOWED], [$policy->check('x@mailinator.com')->status, $policy->check('x@mailinator.com')->reason]);
-        $this->assertSame(Verdict::OK, $policy->check('john+12345@example.com')->status);
+        $this->assertSame(Verdict::OK, $policy->check('john+12345@zebramail.nl')->status);
         $this->assertSame(Verdict::BLOCKED, $policy->check('y@mailinator.com')->status);
     }
 
@@ -126,7 +147,7 @@ final class EmailPolicyTest extends TestCase
 
     public function test_known_or_distant_domains_get_no_suggestion(): void
     {
-        foreach (['ana@hotmail.nl', 'ana@live.nl', 'ana@shop.example.nl', 'ana@company.example', 'ana@hotmail.be', 'ana@outlook.fr', 'ana@outlook.pt', 'ana@live.fr', 'ana@yahoo.fr', 'ana@gmx.at', 'ana@mail.com', 'ana@protonmail.ch'] as $email) {
+        foreach (['ana@hotmail.nl', 'ana@live.nl', 'ana@shop.example.nl', 'ana@company.nl', 'ana@hotmail.be', 'ana@outlook.fr', 'ana@outlook.pt', 'ana@live.fr', 'ana@yahoo.fr', 'ana@gmx.at', 'ana@mail.com', 'ana@protonmail.ch'] as $email) {
             $this->assertSame(Verdict::OK, self::policy()->check($email)->status, $email);
         }
     }

@@ -18,6 +18,7 @@ final class LogPage
         return [
             Verdict::DISPOSABLE => __('Descartável', 'cb-email-guard'),
             Verdict::RELAY => __('E-mail anônimo', 'cb-email-guard'),
+            Verdict::RESERVED => __('Domínio de teste', 'cb-email-guard'),
             Verdict::PLUS => __('+tag suspeita', 'cb-email-guard'),
             Verdict::RULE => __('Regra própria', 'cb-email-guard'),
             Verdict::TYPO => __('Erro de digitação', 'cb-email-guard'),

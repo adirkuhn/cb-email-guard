@@ -14,6 +14,7 @@ final class Verdict
     public const RULE = 'rule';
     public const PLUS = 'plus';
     public const RELAY = 'relay';
+    public const RESERVED = 'reserved';
     public const DISPOSABLE = 'disposable';
 
     public function __construct(

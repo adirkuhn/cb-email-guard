@@ -45,7 +45,7 @@ paths:
                   status: { type: string, enum: [ok, typo, blocked, invalid] }
                   message: { type: string, description: Text for the customer, in the page language; empty for ok/invalid. }
                   suggestion: { type: [string, 'null'], description: Corrected address, e.g. ana@gmail.com. }
-                  reason: { type: [string, 'null'], enum: [allowed, rule, plus, relay, disposable, typo, null], description: explain only }
+                  reason: { type: [string, 'null'], enum: [allowed, rule, plus, relay, disposable, reserved, typo, null], description: explain only }
                   rule: { type: [string, 'null'], description: explain only; the matching block or allow rule }
                   active: { type: boolean, description: explain only; whether the guard applies to this form now }
         '400':
